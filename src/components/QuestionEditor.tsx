@@ -28,12 +28,12 @@ import type { QuestionInput } from "@/types/question";
 import { ClipboardField } from "./ClipboardField";
 
 const questionSchema = z.object({
-  subject: z.string().trim().min(1, "Subject is required."),
+  subject: z.string().trim().min(0),
   content: z.string().trim().min(1, "Question content is required."),
   answerA: z.string().trim().min(1, "Answer A is required."),
-  answerB: z.string().trim().min(1, "Answer B is required."),
-  answerC: z.string().trim().min(1, "Answer C is required."),
-  answerD: z.string().trim().min(1, "Answer D is required."),
+  answerB: z.string().trim().min(0),
+  answerC: z.string().trim().min(0),
+  answerD: z.string().trim().min(0),
   correctAnswer: z.enum(["A", "B", "C", "D"], {
     message: "Select A, B, C, or D.",
   }),
@@ -103,22 +103,22 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     setFieldErrors((current) => ({ ...current, [field]: "" }));
   };
 
-  const save = async (draft = false) => {
+  const save = async () => {
     setSaveError(null);
     setFieldErrors({});
-    if (!draft) {
-      const result = questionSchema.safeParse(input);
-      if (!result.success) {
-        const errors: Record<string, string> = {};
-        result.error.issues.forEach((issue) => {
-          const field = issue.path[0];
-          if (typeof field === "string") errors[field] = issue.message;
-        });
-        setFieldErrors(errors);
-        setSaveError("Could not save question. Review the highlighted fields.");
-        return;
-      }
+
+    const result = questionSchema.safeParse(input);
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0];
+        if (typeof field === "string") errors[field] = issue.message;
+      });
+      setFieldErrors(errors);
+      setSaveError("Could not save question. Review the highlighted fields.");
+      return;
     }
+
     setSaving(true);
     try {
       if (questionId) await api.updateQuestion(questionId, input);
@@ -304,19 +304,12 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
             Delete
           </Button>
         ) : null}
-        <Button
-          variant="outlined"
-          startIcon={<SaveRoundedIcon />}
-          disabled={saving}
-          onClick={() => void save(true)}
-        >
-          Save Draft
-        </Button>
+
         <Button
           variant="contained"
           startIcon={questionId ? <CheckRoundedIcon /> : <AddRoundedIcon />}
           disabled={saving}
-          onClick={() => void save(false)}
+          onClick={() => void save()}
         >
           {saving ? "Saving…" : questionId ? "Save changes" : "Create Question"}
         </Button>

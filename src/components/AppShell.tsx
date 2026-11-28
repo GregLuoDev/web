@@ -48,14 +48,17 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     let active = true;
-    void api.listQuestions("", "All", 1, 1)
+    void api
+      .listQuestions("", "All", 1, 1)
       .then((response) => {
         if (active) setQuestionCount(response.total);
       })
       .catch(() => {
         if (active) setQuestionCount(null);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -69,12 +72,14 @@ export function AppShell({ children }: AppShellProps) {
           mode,
           primary: { main: "#1976D2" },
           secondary: { main: "#9C27B0" },
-          background: mode === "dark"
-            ? { default: "#111827", paper: "#1F2937" }
-            : { default: "#F8FAFC", paper: "#FFFFFF" },
-          text: mode === "dark"
-            ? { primary: "#F9FAFB", secondary: "#CBD5E1" }
-            : { primary: "#1F2937", secondary: "#6B7280" },
+          background:
+            mode === "dark"
+              ? { default: "#111827", paper: "#1F2937" }
+              : { default: "#F8FAFC", paper: "#FFFFFF" },
+          text:
+            mode === "dark"
+              ? { primary: "#F9FAFB", secondary: "#CBD5E1" }
+              : { primary: "#1F2937", secondary: "#6B7280" },
           divider: mode === "dark" ? "#374151" : "#D0D5DD",
         },
         typography: {
@@ -82,7 +87,11 @@ export function AppShell({ children }: AppShellProps) {
         },
         shape: { borderRadius: 8 },
         components: {
-          MuiButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 700 } } },
+          MuiButton: {
+            styleOverrides: {
+              root: { textTransform: "none", fontWeight: 700 },
+            },
+          },
           MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
         },
       }),
@@ -106,41 +115,80 @@ export function AppShell({ children }: AppShellProps) {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box className="app-shell">
-        <AppBar position="sticky" elevation={0} color="inherit" className="app-header">
+        <AppBar
+          position="sticky"
+          elevation={0}
+          color="inherit"
+          className="app-header"
+        >
           <Toolbar className="app-header__toolbar">
             <Box className="app-brand">
-              <Box className="app-logo" aria-hidden="true"><QuizRoundedIcon fontSize="small" /></Box>
+              <Box className="app-logo" aria-hidden="true">
+                <QuizRoundedIcon fontSize="small" />
+              </Box>
               <Typography>Exam Question Bank</Typography>
             </Box>
+
+            <nav className="app-nav" aria-label="Primary navigation">
+              <Link
+                href="/"
+                className={`app-nav__link ${pathname === "/" ? "app-nav__link--active" : ""}`}
+              >
+                <ListAltRoundedIcon fontSize="small" />
+                Questions
+              </Link>
+              <Link
+                href="/questions/new"
+                className={`app-nav__link ${pathname.startsWith("/questions") ? "app-nav__link--active" : ""}`}
+              >
+                <EditNoteRoundedIcon fontSize="small" />
+                New Question
+              </Link>
+            </nav>
+
             <Box className="app-header-actions">
               <Box component="span" className="question-count">
-                {questionCount === null ? "MySQL unavailable" : `${questionCount.toLocaleString()} questions`}
+                {questionCount === null
+                  ? "MySQL unavailable"
+                  : `${questionCount.toLocaleString()} questions`}
               </Box>
-              <Tooltip title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}>
-                <IconButton onClick={toggleTheme} aria-label="Toggle color theme" size="small">
-                  {mode === "light" ? <DarkModeRoundedIcon /> : <LightModeRoundedIcon />}
+              <Tooltip
+                title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}
+              >
+                <IconButton
+                  onClick={toggleTheme}
+                  aria-label="Toggle color theme"
+                  size="small"
+                >
+                  {mode === "light" ? (
+                    <DarkModeRoundedIcon />
+                  ) : (
+                    <LightModeRoundedIcon />
+                  )}
                 </IconButton>
               </Tooltip>
             </Box>
           </Toolbar>
         </AppBar>
-        <nav className="app-nav" aria-label="Primary navigation">
-          <Link href="/" className={`app-nav__link ${pathname === "/" ? "app-nav__link--active" : ""}`}>
-            <ListAltRoundedIcon fontSize="small" />
-            Questions
-          </Link>
-          <Link href="/questions/new" className={`app-nav__link ${pathname.startsWith("/questions") ? "app-nav__link--active" : ""}`}>
-            <EditNoteRoundedIcon fontSize="small" />
-            New Question
-          </Link>
-        </nav>
+
         <main className="app-main">{children}</main>
 
         {process.env.NODE_ENV === "development" ? (
-          <Box component="aside" className="preview-switcher" aria-label="Mock data state">
-            <Typography component="span" className="preview-switcher__label">Preview state</Typography>
+          <Box
+            component="aside"
+            className="preview-switcher"
+            aria-label="Mock data state"
+          >
+            <Typography component="span" className="preview-switcher__label">
+              Preview state
+            </Typography>
             {(["data", "loading", "empty", "error"] as const).map((state) => (
-              <Button key={state} size="small" variant="text" onClick={() => setPreviewState(state)}>
+              <Button
+                key={state}
+                size="small"
+                variant="text"
+                onClick={() => setPreviewState(state)}
+              >
                 {state}
               </Button>
             ))}
