@@ -99,7 +99,13 @@ export function ClipboardField({
         required={required}
         error={error}
         helperText={helperText}
-        className="editor-field max-h-[100px] overflow-y-auto"
+        className="editor-field"
+        sx={{
+          "& textarea": {
+            maxHeight: "100px",
+            overflowY: "auto !important",
+          },
+        }}
       />
       {pasteError ? (
         <Alert severity="warning" className="paste-error">
