@@ -34,7 +34,9 @@ const questionSchema = z.object({
   answerB: z.string().trim().min(1, "Answer B is required."),
   answerC: z.string().trim().min(1, "Answer C is required."),
   answerD: z.string().trim().min(1, "Answer D is required."),
-  correctAnswer: z.enum(["A", "B", "C", "D"], { message: "Select A, B, C, or D." }),
+  correctAnswer: z.enum(["A", "B", "C", "D"], {
+    message: "Select A, B, C, or D.",
+  }),
 });
 
 interface QuestionEditorProps {
@@ -42,14 +44,14 @@ interface QuestionEditorProps {
 }
 
 const emptyInput: QuestionInput = {
-  subject: "Biology",
-  content: "Which organelle is responsible for ATP production?",
-  answerA: "Nucleus",
-  answerB: "Mitochondrion",
-  answerC: "Ribosome",
-  answerD: "Golgi apparatus",
+  subject: "Math",
+  content: "",
+  answerA: "",
+  answerB: "",
+  answerC: "",
+  answerD: "",
   correctAnswer: "",
-  note: "Includes image-based diagrams where needed",
+  note: "",
 };
 
 export function QuestionEditor({ questionId }: QuestionEditorProps) {
@@ -65,7 +67,8 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
   useEffect(() => {
     if (!questionId) return;
     let active = true;
-    void api.getQuestion(questionId)
+    void api
+      .getQuestion(questionId)
       .then((question) => {
         if (!active) return;
         setInput({
@@ -80,12 +83,19 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
         });
       })
       .catch((caught: unknown) => {
-        if (active) setLoadError(caught instanceof Error ? caught.message : "We couldn't load this question.");
+        if (active)
+          setLoadError(
+            caught instanceof Error
+              ? caught.message
+              : "We couldn't load this question.",
+          );
       })
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [questionId]);
 
   const update = (field: keyof QuestionInput, value: string) => {
@@ -115,7 +125,11 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
       else await api.createQuestion(input);
       router.push("/");
     } catch (caught) {
-      setSaveError(caught instanceof Error ? caught.message : "We couldn't save this question.");
+      setSaveError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn't save this question.",
+      );
     } finally {
       setSaving(false);
     }
@@ -128,7 +142,11 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
       setDeleteOpen(false);
       router.push("/");
     } catch (caught) {
-      setSaveError(caught instanceof Error ? caught.message : "We couldn't delete this question.");
+      setSaveError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn't delete this question.",
+      );
       setDeleteOpen(false);
     }
   };
@@ -150,11 +168,17 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     return (
       <Alert
         severity="error"
-        action={<Button component={Link} href="/" color="inherit" size="small">Back to Questions</Button>}
+        action={
+          <Button component={Link} href="/" color="inherit" size="small">
+            Back to Questions
+          </Button>
+        }
         className="state-card"
       >
         <strong>Could not load question</strong>
-        <Typography component="p" variant="body2">{loadError}</Typography>
+        <Typography component="p" variant="body2">
+          {loadError}
+        </Typography>
       </Alert>
     );
   }
@@ -163,11 +187,22 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     <Box className="editor-page">
       <Box className="editor-heading">
         <Box>
-          <Typography component="p" className="hero-eyebrow">Question details</Typography>
-          <Typography component="h1">{questionId ? "Edit Question" : "Create Question"}</Typography>
-          <Typography color="text.secondary">Add a question, four answers, and optional clipboard images</Typography>
+          <Typography component="p" className="hero-eyebrow">
+            Question details
+          </Typography>
+          <Typography component="h1">
+            {questionId ? "Edit Question" : "Create Question"}
+          </Typography>
+          <Typography color="text.secondary">
+            Add a question, four answers, and optional clipboard images
+          </Typography>
         </Box>
-        <Button component={Link} href="/" startIcon={<ArrowBackRoundedIcon />} variant="outlined">
+        <Button
+          component={Link}
+          href="/"
+          startIcon={<ArrowBackRoundedIcon />}
+          variant="outlined"
+        >
           Back to Questions
         </Button>
       </Box>
@@ -181,7 +216,9 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
       <Paper elevation={0} className="editor-card">
         <Box className="editor-card__header">
           <Typography variant="h6">Question details</Typography>
-          <Box component="span" className="subject-chip">{input.subject || "Uncategorized"}</Box>
+          <Box component="span" className="subject-chip">
+            {input.subject || "Uncategorized"}
+          </Box>
         </Box>
         <Box className="editor-card__body">
           <Box className="editor-form-grid">
@@ -198,7 +235,11 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
               />
             </Box>
             {(["A", "B", "C", "D"] as const).map((answer) => {
-              const field = `answer${answer}` as "answerA" | "answerB" | "answerC" | "answerD";
+              const field = `answer${answer}` as
+                | "answerA"
+                | "answerB"
+                | "answerC"
+                | "answerD";
               return (
                 <Box className="editor-field" key={answer}>
                   <ClipboardField
@@ -225,7 +266,9 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
               className="editor-field"
             >
               {(["A", "B", "C", "D"] as const).map((answer) => (
-                <MenuItem key={answer} value={answer}>Answer {answer}</MenuItem>
+                <MenuItem key={answer} value={answer}>
+                  Answer {answer}
+                </MenuItem>
               ))}
             </TextField>
             <TextField
@@ -252,11 +295,21 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
 
       <Box className="editor-actions">
         {questionId ? (
-          <Button color="error" variant="outlined" startIcon={<DeleteRoundedIcon />} onClick={() => setDeleteOpen(true)}>
+          <Button
+            color="error"
+            variant="outlined"
+            startIcon={<DeleteRoundedIcon />}
+            onClick={() => setDeleteOpen(true)}
+          >
             Delete
           </Button>
         ) : null}
-        <Button variant="outlined" startIcon={<SaveRoundedIcon />} disabled={saving} onClick={() => void save(true)}>
+        <Button
+          variant="outlined"
+          startIcon={<SaveRoundedIcon />}
+          disabled={saving}
+          onClick={() => void save(true)}
+        >
           Save Draft
         </Button>
         <Button
@@ -276,7 +329,12 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteOpen(false)}>Cancel</Button>
-          <Button color="error" variant="contained" startIcon={<DeleteRoundedIcon />} onClick={() => void deleteQuestion()}>
+          <Button
+            color="error"
+            variant="contained"
+            startIcon={<DeleteRoundedIcon />}
+            onClick={() => void deleteQuestion()}
+          >
             Delete question permanently
           </Button>
         </DialogActions>

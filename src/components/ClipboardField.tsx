@@ -27,11 +27,13 @@ function partsForValue(value: string): ImagePart[] {
   let cursor = 0;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(value)) !== null) {
-    if (match.index > cursor) parts.push({ type: "text", value: value.slice(cursor, match.index) });
+    if (match.index > cursor)
+      parts.push({ type: "text", value: value.slice(cursor, match.index) });
     parts.push({ type: "image", value: match[2], alt: match[1] });
     cursor = pattern.lastIndex;
   }
-  if (cursor < value.length) parts.push({ type: "text", value: value.slice(cursor) });
+  if (cursor < value.length)
+    parts.push({ type: "text", value: value.slice(cursor) });
   if (parts.length === 0 && value) parts.push({ type: "text", value });
   return parts;
 }
@@ -51,12 +53,18 @@ export function ClipboardField({
   const parts = partsForValue(value);
 
   const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
-    const item = Array.from(event.clipboardData.items).find((entry) => entry.type.startsWith("image/"));
+    const item = Array.from(event.clipboardData.items).find((entry) =>
+      entry.type.startsWith("image/"),
+    );
     if (!item) return;
     event.preventDefault();
     const file = item.getAsFile();
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/gif", "image/webp"].includes(file.type)) {
+    if (
+      !["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
+        file.type,
+      )
+    ) {
       setPasteError("Paste a PNG, JPEG, GIF, or WebP image.");
       return;
     }
@@ -91,23 +99,33 @@ export function ClipboardField({
         required={required}
         error={error}
         helperText={helperText}
-        className="editor-field"
+        className="editor-field max-h-[100px] overflow-y-auto"
       />
-      {pasteError ? <Alert severity="warning" className="paste-error">{pasteError}</Alert> : null}
+      {pasteError ? (
+        <Alert severity="warning" className="paste-error">
+          {pasteError}
+        </Alert>
+      ) : null}
       {parts.some((part) => part.type === "image") ? (
         <Box className="image-preview" aria-label={`${label} image preview`}>
           <Typography component="span" className="image-preview__label">
             <ImageRoundedIcon fontSize="small" />
             Pasted image preview
           </Typography>
-          {parts.map((part, index) => (
+          {parts.map((part, index) =>
             part.type === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${part.value.slice(0, 30)}-${index}`} src={part.value} alt={part.alt ?? "Pasted"} />
+              <img
+                key={`${part.value.slice(0, 30)}-${index}`}
+                src={part.value}
+                alt={part.alt ?? "Pasted"}
+              />
             ) : (
-              <Typography component="span" key={index} className="preview-text">{part.value}</Typography>
-            )
-          ))}
+              <Typography component="span" key={index} className="preview-text">
+                {part.value}
+              </Typography>
+            ),
+          )}
         </Box>
       ) : null}
     </Box>
