@@ -32,6 +32,9 @@ function getPool(): Pool {
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database,
+    ...(process.env.DATABASE_SSL === "true"
+      ? { ssl: { rejectUnauthorized: true } }
+      : {}),
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,

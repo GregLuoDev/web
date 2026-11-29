@@ -21,6 +21,9 @@ const connectionOptions = {
   port: databaseUrl.port ? Number(databaseUrl.port) : 3306,
   user: decodeURIComponent(databaseUrl.username),
   password: decodeURIComponent(databaseUrl.password),
+  ...(process.env.DATABASE_SSL === "true"
+    ? { ssl: { rejectUnauthorized: true } }
+    : {}),
   charset: "utf8mb4",
   multipleStatements: false,
 };
