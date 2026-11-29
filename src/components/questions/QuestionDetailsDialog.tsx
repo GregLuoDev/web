@@ -3,6 +3,7 @@
 import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Paper, Typography } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setSelectedQuestion } from "@/store/questionsSlice";
+import { QuestionValue } from "./QuestionValue";
 
 export function QuestionDetailsDialog() {
   const dispatch = useAppDispatch();
@@ -106,40 +107,5 @@ export function QuestionDetailsDialog() {
         </>
       ) : null}
     </Dialog>
-  );
-}
-
-function QuestionValue({ value }: { value: string }) {
-  const imagePattern = /!\[([^\]]*)\]\((data:image\/[^)]+)\)/g;
-  const parts: React.ReactNode[] = [];
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = imagePattern.exec(value)) !== null) {
-    if (match.index > cursor) parts.push(value.slice(cursor, match.index));
-    parts.push(
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        key={`${match.index}-${match[2].slice(0, 30)}`}
-        src={match[2]}
-        alt={match[1] || "Pasted question image"}
-        style={{
-          display: "block",
-          maxWidth: "100%",
-          maxHeight: 320,
-          objectFit: "contain",
-          marginBlock: 8,
-        }}
-      />,
-    );
-    cursor = imagePattern.lastIndex;
-  }
-  if (cursor < value.length || parts.length === 0)
-    parts.push(value.slice(cursor));
-
-  return (
-    <Box sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", minWidth: 0 }}>
-      {parts}
-    </Box>
   );
 }

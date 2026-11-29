@@ -11,8 +11,11 @@ import {
 } from "@mui/material";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
-import { useAppSelector } from "@/store/hooks";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { deleteQuestionById } from "@/store/questionsSlice";
 import type { CorrectAnswer, Question } from "@/types/question";
+import { QuestionValue } from "@/components/questions/QuestionValue";
 
 interface AnswerOption {
   key: CorrectAnswer;
@@ -43,7 +46,11 @@ export default function TestPage() {
   const { items, status, error } = useAppSelector((state) => state.questions);
   if (status === "loading") {
     return (
-      <Box className="editor-loading" role="status" aria-label="Loading questions">
+      <Box
+        className="editor-loading"
+        role="status"
+        aria-label="Loading questions"
+      >
         <CircularProgress size={28} />
         <Typography sx={{ mt: 2 }}>Loading questions...</Typography>
       </Box>
@@ -63,13 +70,15 @@ export default function TestPage() {
 }
 
 function QuizSession({ items }: { items: Question[] }) {
-  const [questions] = useState(() => shuffle(items));
+  const dispatch = useAppDispatch();
+  const [questions, setQuestions] = useState(() => shuffle(items));
   const [answersByQuestion] = useState(() =>
     questions.map((question) => getShuffledAnswers(question)),
   );
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const question = questions[questionIndex];
   const answers = answersByQuestion[questionIndex] ?? [];
   const selectedAnswer =
@@ -78,6 +87,26 @@ function QuizSession({ items }: { items: Question[] }) {
 
   const goToNextQuestion = () => {
     setQuestionIndex((current) => (current + 1) % questions.length);
+    setSelectedIndex(null);
+    setSubmitted(false);
+  };
+
+  const deleteCurrentQuestion = async () => {
+    if (!question || !window.confirm("Delete this question permanently?"))
+      return;
+
+    setDeleting(true);
+    const result = await dispatch(deleteQuestionById(question.id));
+    setDeleting(false);
+    if (!deleteQuestionById.fulfilled.match(result)) return;
+
+    const remainingQuestions = questions.filter(
+      (item) => item.id !== question.id,
+    );
+    setQuestions(remainingQuestions);
+    setQuestionIndex((current) =>
+      current >= remainingQuestions.length ? 0 : current,
+    );
     setSelectedIndex(null);
     setSubmitted(false);
   };
@@ -102,12 +131,8 @@ function QuizSession({ items }: { items: Question[] }) {
             <Typography className="subject-chip">{question.subject}</Typography>
           </Box>
           <Box className="editor-card__body">
-            <Typography
-              component="h2"
-              variant="h6"
-              sx={{ mb: 3, whiteSpace: "pre-wrap" }}
-            >
-              {question.content}
+            <Typography component="h2" variant="h6" sx={{ mb: 3 }}>
+              <QuestionValue value={question.content} />
             </Typography>
 
             <Box sx={{ display: "grid", gap: 1.25 }}>
@@ -150,9 +175,7 @@ function QuizSession({ items }: { items: Question[] }) {
                     <Typography component="span" sx={{ fontWeight: 800 }}>
                       {answerKeys[index]}.
                     </Typography>
-                    <Typography component="span" sx={{ whiteSpace: "pre-wrap" }}>
-                      {answer.text}
-                    </Typography>
+                    <QuestionValue value={answer.text} />
                   </Button>
                 );
               })}
@@ -174,11 +197,19 @@ function QuizSession({ items }: { items: Question[] }) {
             <Box
               sx={{
                 display: "flex",
-                justifyContent: "flex-end",
-                gap: 1,
+                justifyContent: "space-between",
                 mt: 3,
               }}
             >
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<DeleteRoundedIcon />}
+                disabled={deleting}
+                onClick={() => void deleteCurrentQuestion()}
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </Button>
               {!submitted ? (
                 <Button
                   variant="contained"

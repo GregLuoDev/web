@@ -10,6 +10,7 @@ import type { Question } from "@/types/question";
 vi.mock("@/api", () => ({
   api: {
     listQuestions: vi.fn(),
+    deleteQuestion: vi.fn(),
   },
 }));
 
@@ -72,6 +73,30 @@ describe("TestPage", () => {
     expect(
       await screen.findByText("There are no questions available to test."),
     ).toBeInTheDocument();
+  });
+
+  it("renders pasted image markdown in a question", async () => {
+    await renderTestPage([
+      {
+        ...question,
+        content: "Identify this: ![Cell diagram](data:image/png;base64,aGVsbG8=)",
+      },
+    ]);
+
+    expect(
+      await screen.findByRole("img", { name: "Cell diagram" }),
+    ).toHaveAttribute("src", "data:image/png;base64,aGVsbG8=");
+  });
+
+  it("deletes the current question after confirmation", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteQuestion).mockResolvedValue({ success: true });
+    await renderTestPage([question]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(await screen.findByText("There are no questions available to test.")).toBeInTheDocument();
+    expect(api.deleteQuestion).toHaveBeenCalledWith(question.id);
   });
 
   it("moves to another question when Next is clicked", async () => {
