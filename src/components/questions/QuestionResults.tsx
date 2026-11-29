@@ -1,12 +1,5 @@
 import Link from "next/link";
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  Skeleton,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Paper, Skeleton, Typography } from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
@@ -62,25 +55,6 @@ export function QuestionResults() {
           {error}
         </Typography>
       </Alert>
-    );
-  }
-
-  if (tab === 1) {
-    return (
-      <Paper elevation={0} className="empty-state">
-        <ArchiveRoundedIcon className="empty-state__icon" />
-        <Typography variant="h6">No archived questions</Typography>
-        <Typography color="text.secondary">
-          Archived questions will appear here.
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<RefreshRoundedIcon />}
-          onClick={() => dispatch(setTab(0))}
-        >
-          Return to active questions
-        </Button>
-      </Paper>
     );
   }
 
