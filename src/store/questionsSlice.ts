@@ -2,15 +2,8 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { api } from "@/api";
 import type { Question } from "@/types/question";
 
-interface FetchQuestionsArgs {
-  search: string;
-  subject: string;
-}
-
 interface QuestionsState {
   items: Question[];
-  search: string;
-  subject: string;
   tab: number;
   selectedQuestion: Question | null;
   status: "loading" | "succeeded" | "failed";
@@ -20,8 +13,6 @@ interface QuestionsState {
 
 const initialState: QuestionsState = {
   items: [],
-  search: "",
-  subject: "All",
   tab: 0,
   selectedQuestion: null,
   status: "loading",
@@ -30,13 +21,13 @@ const initialState: QuestionsState = {
 
 export const fetchQuestions = createAsyncThunk<
   Question[],
-  FetchQuestionsArgs,
+  void,
   { rejectValue: string }
 >(
   "questions/fetchQuestions",
-  async ({ search, subject }: FetchQuestionsArgs, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const response = await api.listQuestions(search, subject);
+      const response = await api.listQuestions();
       return response.items;
     } catch (caught) {
       return rejectWithValue(
@@ -72,14 +63,6 @@ const questionsSlice = createSlice({
   name: "questions",
   initialState,
   reducers: {
-    setSearch(state, action: { payload: string }) {
-      state.search = action.payload;
-      state.status = "loading";
-    },
-    setSubject(state, action: { payload: string }) {
-      state.subject = action.payload;
-      state.status = "loading";
-    },
     setTab(state, action: { payload: number }) {
       state.tab = action.payload;
     },
@@ -125,8 +108,6 @@ const questionsSlice = createSlice({
 });
 
 export const {
-  setSearch,
-  setSubject,
   setTab,
   setSelectedQuestion,
 } = questionsSlice.actions;

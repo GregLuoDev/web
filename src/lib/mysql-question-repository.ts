@@ -1,6 +1,6 @@
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import type { Question, QuestionInput, QuestionListResponse } from "@shared/types/question";
-import type { QuestionFilters, QuestionRepository } from "./question-repository";
+import type { QuestionRepository } from "./question-repository";
 
 interface DatabaseQuestion extends RowDataPacket {
   id: number;
@@ -13,10 +13,6 @@ interface DatabaseQuestion extends RowDataPacket {
   correctAnswer: Question["correctAnswer"];
   updateAt: string;
   note: string;
-}
-
-interface CountRow extends RowDataPacket {
-  total: number;
 }
 
 let pool: Pool | undefined;
@@ -68,31 +64,13 @@ const SELECT_COLUMNS = `
 `;
 
 export class MySqlQuestionRepository implements QuestionRepository {
-  async list(filters: QuestionFilters): Promise<QuestionListResponse> {
-    const where: string[] = [];
-    const values: Array<string | number> = [];
-    if (filters.subject) {
-      where.push("subject = ?");
-      values.push(filters.subject);
-    }
-    if (filters.search) {
-      const query = `%${filters.search.replace(/[\\%_]/g, "\\$&")}%`;
-      where.push("(content LIKE ? ESCAPE '\\\\' OR subject LIKE ? ESCAPE '\\\\' OR note LIKE ? ESCAPE '\\\\' OR answer_a LIKE ? ESCAPE '\\\\' OR answer_b LIKE ? ESCAPE '\\\\' OR answer_c LIKE ? ESCAPE '\\\\' OR answer_d LIKE ? ESCAPE '\\\\')");
-      values.push(query, query, query, query, query, query, query);
-    }
-    const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
-    const connection = getPool();
-    const [countRows] = await connection.query<CountRow[]>(`SELECT COUNT(*) AS total FROM questions ${clause}`, values);
-    const offset = (filters.page - 1) * filters.pageSize;
-    const [rows] = await connection.query<DatabaseQuestion[]>(
-      `SELECT ${SELECT_COLUMNS} FROM questions ${clause} ORDER BY update_at DESC, id DESC LIMIT ? OFFSET ?`,
-      [...values, filters.pageSize, offset],
+  async list(): Promise<QuestionListResponse> {
+    const [rows] = await getPool().query<DatabaseQuestion[]>(
+      `SELECT ${SELECT_COLUMNS} FROM questions ORDER BY update_at DESC, id DESC`,
     );
     return {
       items: rows.map(toQuestion),
-      total: Number(countRows[0]?.total ?? 0),
-      page: filters.page,
-      pageSize: filters.pageSize,
+      total: rows.length,
     };
   }
 

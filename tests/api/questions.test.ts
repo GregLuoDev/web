@@ -64,23 +64,20 @@ describe("question API routes", () => {
     vi.resetAllMocks();
   });
 
-  it("lists questions with parsed filters and pagination", async () => {
-    repository.list.mockResolvedValue({ items: [question], total: 1, page: 2, pageSize: 10 });
-    const response = await listQuestions(request("/api/questions?q=ATP&subject=Biology&page=2&pageSize=10"));
+  it("returns every question", async () => {
+    const anotherQuestion = { ...question, id: question.id + 1 };
+    repository.list.mockResolvedValue({
+      items: [question, anotherQuestion],
+      total: 2,
+    });
+    const response = await listQuestions();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ items: [question], total: 1, page: 2, pageSize: 10 });
-    expect(repository.list).toHaveBeenCalledWith({ search: "ATP", subject: "Biology", page: 2, pageSize: 10 });
-  });
-
-  it("rejects invalid pagination with a standardized validation error", async () => {
-    const response = await listQuestions(request("/api/questions?page=0"));
-
-    expect(response.status).toBe(422);
-    expect(await response.json()).toMatchObject({
-      error: { code: "VALIDATION_ERROR", message: "Request validation failed." },
+    expect(await response.json()).toEqual({
+      items: [question, anotherQuestion],
+      total: 2,
     });
-    expect(repository.list).not.toHaveBeenCalled();
+    expect(repository.list).toHaveBeenCalledWith();
   });
 
   it("creates a question and accepts embedded clipboard image data", async () => {

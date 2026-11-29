@@ -14,7 +14,6 @@ import {
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   deleteQuestionById,
-  fetchQuestions,
   setSelectedQuestion,
 } from "@/store/questionsSlice";
 import type { Question } from "@/types/question";
@@ -23,9 +22,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 export function QuestionGrid() {
   const dispatch = useAppDispatch();
-  const { items, search, subject } = useAppSelector(
-    (state) => state.questions,
-  );
+  const items = useAppSelector((state) => state.questions.items);
 
   const columns = useMemo<ColDef<Question>[]>(
     () => [
@@ -84,13 +81,7 @@ export function QuestionGrid() {
                 onClick={() => {
                   if (!window.confirm("Delete this question permanently?"))
                     return;
-                  void dispatch(deleteQuestionById(question.id)).then(
-                    (result) => {
-                      if (deleteQuestionById.fulfilled.match(result)) {
-                        dispatch(fetchQuestions({ search, subject }));
-                      }
-                    },
-                  );
+                  void dispatch(deleteQuestionById(question.id));
                 }}
               >
                 Delete
@@ -100,7 +91,7 @@ export function QuestionGrid() {
         },
       },
     ],
-    [dispatch, search, subject],
+    [dispatch],
   );
 
   return (

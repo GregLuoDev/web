@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,7 +21,8 @@ import ListAltRoundedIcon from "@mui/icons-material/ListAltRounded";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 import QuizRoundedIcon from "@mui/icons-material/QuizRounded";
 import type { PreviewDataState } from "@/api/previewState";
-import { api } from "@/api";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { fetchQuestions } from "@/store/questionsSlice";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -44,22 +45,14 @@ export function AppShell({ children }: AppShellProps) {
     () => "light",
   );
   const pathname = usePathname() ?? "/";
-  const [questionCount, setQuestionCount] = useState<number | null>(null);
+  const dispatch = useAppDispatch();
+  const { items: questions, status: questionsStatus } = useAppSelector(
+    (state) => state.questions,
+  );
 
   useEffect(() => {
-    let active = true;
-    void api
-      .listQuestions("", "All", 1, 1)
-      .then((response) => {
-        if (active) setQuestionCount(response.total);
-      })
-      .catch(() => {
-        if (active) setQuestionCount(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void dispatch(fetchQuestions());
+  }, [dispatch]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
@@ -144,13 +137,22 @@ export function AppShell({ children }: AppShellProps) {
                 <EditNoteRoundedIcon fontSize="small" />
                 New Question
               </Link>
+              <Link
+                href="/test"
+                className={`app-nav__link ${pathname === "/test" ? "app-nav__link--active" : ""}`}
+              >
+                <QuizRoundedIcon fontSize="small" />
+                Test
+              </Link>
             </nav>
 
             <Box className="app-header-actions">
               <Box component="span" className="question-count">
-                {questionCount === null
+                {questionsStatus === "loading"
+                  ? "Loading questions..."
+                  : questionsStatus === "failed"
                   ? "MySQL unavailable"
-                  : `${questionCount.toLocaleString()} questions`}
+                  : `${questions.length.toLocaleString()} questions`}
               </Box>
               <Tooltip
                 title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}

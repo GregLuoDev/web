@@ -1,18 +1,15 @@
 import Link from "next/link";
 import { Alert, Box, Button, Paper, Skeleton, Typography } from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchQuestions, setTab } from "@/store/questionsSlice";
+import { fetchQuestions } from "@/store/questionsSlice";
 import { QuestionGrid } from "./QuestionGrid";
 
 export function QuestionResults() {
   const dispatch = useAppDispatch();
-  const { error, items, search, status, subject, tab } = useAppSelector(
-    (state) => state.questions,
-  );
+  const { error, items, status } = useAppSelector((state) => state.questions);
 
   if (status === "loading") {
     return (
@@ -42,7 +39,7 @@ export function QuestionResults() {
             size="small"
             startIcon={<RefreshRoundedIcon />}
             onClick={() => {
-              void dispatch(fetchQuestions({ search, subject }));
+              void dispatch(fetchQuestions());
             }}
           >
             Try again
@@ -62,9 +59,9 @@ export function QuestionResults() {
     return (
       <Paper elevation={0} className="empty-state">
         <SearchRoundedIcon className="empty-state__icon" />
-        <Typography variant="h6">No questions found</Typography>
+        <Typography variant="h6">No questions yet</Typography>
         <Typography color="text.secondary">
-          Try another search or create a new question.
+          Create a question to get started.
         </Typography>
         <Button
           component={Link}

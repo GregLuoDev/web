@@ -97,20 +97,8 @@ function normalizeInput(input: QuestionInput): Omit<Question, "id" | "updateAt">
 }
 
 export const mockClient: ApiClient = {
-  async listQuestions(search, subject, page = 1, pageSize = 20) {
-    const normalizedSearch = search?.trim().toLowerCase() ?? "";
-    let items = questions.filter((question) => {
-      const matchesSubject = !subject || subject === "All" || question.subject === subject;
-      const matchesSearch =
-        !normalizedSearch ||
-        question.content.toLowerCase().includes(normalizedSearch) ||
-        question.subject.toLowerCase().includes(normalizedSearch);
-      return matchesSubject && matchesSearch;
-    });
-    const total = items.length;
-    const start = (page - 1) * pageSize;
-    items = items.slice(start, start + pageSize);
-    return guard({ items, total, page, pageSize });
+  async listQuestions() {
+    return guard({ items: questions, total: questions.length });
   },
   async getQuestion(id) {
     await delay();

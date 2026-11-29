@@ -53,13 +53,11 @@ function throwForPreviewState(): "data" | "empty" | "loading" {
 }
 
 export const liveClient: ApiClient = {
-  async listQuestions(search = "", subject = "All", page = 1, pageSize = 25): Promise<QuestionListResponse> {
+  async listQuestions(): Promise<QuestionListResponse> {
     const state = throwForPreviewState();
     if (state === "loading") return neverResolves();
-    if (state === "empty") return { items: [], total: 0, page, pageSize };
-    const params = new URLSearchParams({ q: search, page: String(page), pageSize: String(pageSize) });
-    if (subject && subject !== "All") params.set("subject", subject);
-    return request<QuestionListResponse>(`/api/questions?${params.toString()}`);
+    if (state === "empty") return { items: [], total: 0 };
+    return request<QuestionListResponse>("/api/questions");
   },
   async getQuestion(id: number): Promise<Question> {
     const state = throwForPreviewState();

@@ -1,0 +1,207 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Typography,
+} from "@mui/material";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import { useAppSelector } from "@/store/hooks";
+import type { CorrectAnswer, Question } from "@/types/question";
+
+interface AnswerOption {
+  key: CorrectAnswer;
+  text: string;
+}
+
+const answerKeys: CorrectAnswer[] = ["A", "B", "C", "D"];
+
+function shuffle<T>(items: T[]): T[] {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [
+      shuffled[swapIndex],
+      shuffled[index],
+    ];
+  }
+  return shuffled;
+}
+
+function getShuffledAnswers(question: Question): AnswerOption[] {
+  return shuffle(
+    answerKeys.map((key) => ({ key, text: question[`answer${key}`] })),
+  );
+}
+
+export default function TestPage() {
+  const { items, status, error } = useAppSelector((state) => state.questions);
+  if (status === "loading") {
+    return (
+      <Box className="editor-loading" role="status" aria-label="Loading questions">
+        <CircularProgress size={28} />
+        <Typography sx={{ mt: 2 }}>Loading questions...</Typography>
+      </Box>
+    );
+  }
+
+  if (status === "failed") {
+    return (
+      <Box className="editor-page">
+        <Typography component="h1">Test</Typography>
+        <Alert severity="error">{error}</Alert>
+      </Box>
+    );
+  }
+
+  return <QuizSession items={items} />;
+}
+
+function QuizSession({ items }: { items: Question[] }) {
+  const [questions] = useState(() => shuffle(items));
+  const [answersByQuestion] = useState(() =>
+    questions.map((question) => getShuffledAnswers(question)),
+  );
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const question = questions[questionIndex];
+  const answers = answersByQuestion[questionIndex] ?? [];
+  const selectedAnswer =
+    selectedIndex === null ? undefined : answers[selectedIndex];
+  const isCorrect = selectedAnswer?.key === question?.correctAnswer;
+
+  const goToNextQuestion = () => {
+    setQuestionIndex((current) => (current + 1) % questions.length);
+    setSelectedIndex(null);
+    setSubmitted(false);
+  };
+
+  return (
+    <Box className="editor-page">
+      <Box className="editor-heading">
+        <Box>
+          <Typography className="hero-eyebrow">Practice mode</Typography>
+          <Typography component="h1">Test</Typography>
+        </Box>
+        {question ? (
+          <Typography color="text.secondary">
+            Question {questionIndex + 1} of {questions.length}
+          </Typography>
+        ) : null}
+      </Box>
+
+      {question ? (
+        <Paper variant="outlined" className="editor-card">
+          <Box className="editor-card__header">
+            <Typography className="subject-chip">{question.subject}</Typography>
+          </Box>
+          <Box className="editor-card__body">
+            <Typography
+              component="h2"
+              variant="h6"
+              sx={{ mb: 3, whiteSpace: "pre-wrap" }}
+            >
+              {question.content}
+            </Typography>
+
+            <Box sx={{ display: "grid", gap: 1.25 }}>
+              {answers.map((answer, index) => {
+                const isCorrect = answer.key === question.correctAnswer;
+                const isSelected = selectedIndex === index;
+                const resultColor =
+                  submitted && isCorrect
+                    ? "success.main"
+                    : submitted && isSelected
+                      ? "error.main"
+                      : "divider";
+
+                return (
+                  <Button
+                    key={answer.key}
+                    variant="outlined"
+                    disabled={submitted}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedIndex(index)}
+                    sx={{
+                      justifyContent: "flex-start",
+                      gap: 1.5,
+                      minHeight: 52,
+                      px: 2,
+                      color: "text.primary",
+                      borderColor: resultColor,
+                      bgcolor:
+                        submitted && isCorrect
+                          ? "success.light"
+                          : submitted && isSelected
+                            ? "error.light"
+                            : isSelected
+                              ? "action.selected"
+                              : "background.paper",
+                      textAlign: "left",
+                      whiteSpace: "normal",
+                    }}
+                  >
+                    <Typography component="span" sx={{ fontWeight: 800 }}>
+                      {answerKeys[index]}.
+                    </Typography>
+                    <Typography component="span" sx={{ whiteSpace: "pre-wrap" }}>
+                      {answer.text}
+                    </Typography>
+                  </Button>
+                );
+              })}
+            </Box>
+
+            {submitted ? (
+              <Alert
+                severity={isCorrect ? "success" : "error"}
+                icon={<CheckCircleOutlineRoundedIcon />}
+                sx={{ mt: 2 }}
+                role="status"
+              >
+                {isCorrect
+                  ? "Correct!"
+                  : `Incorrect. The correct answer is ${answerKeys[answers.findIndex((answer) => answer.key === question.correctAnswer)]}.`}
+              </Alert>
+            ) : null}
+
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 1,
+                mt: 3,
+              }}
+            >
+              {!submitted ? (
+                <Button
+                  variant="contained"
+                  disabled={selectedIndex === null}
+                  onClick={() => setSubmitted(true)}
+                >
+                  Submit answer
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  endIcon={<ArrowForwardRoundedIcon />}
+                  onClick={goToNextQuestion}
+                >
+                  Next
+                </Button>
+              )}
+            </Box>
+          </Box>
+        </Paper>
+      ) : (
+        <Alert severity="info">There are no questions available to test.</Alert>
+      )}
+    </Box>
+  );
+}
