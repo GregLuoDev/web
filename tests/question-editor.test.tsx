@@ -110,6 +110,12 @@ describe("QuestionEditor", () => {
       </Provider>,
     );
 
+    expect(
+      screen
+        .getByRole("link", { name: /Back to Questions/ })
+        .closest(".editor-actions"),
+    ).not.toBeNull();
+
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /Subject/ }));
     fireEvent.click(await screen.findByRole("option", { name: "TS" }));
     expect(screen.getByRole("combobox", { name: /Subject/ })).toHaveTextContent(

@@ -216,14 +216,6 @@ export function QuestionEditor({
             Add a question, five answers, and optional clipboard images
           </Typography>
         </Box>
-        <Button
-          component={Link}
-          href="/"
-          startIcon={<ArrowBackRoundedIcon />}
-          variant="outlined"
-        >
-          Back to Questions
-        </Button>
       </Box>
 
       {saveError ? (
@@ -282,7 +274,9 @@ export function QuestionEditor({
               value={input.correctAnswer}
               onChange={(event) => update("correctAnswer", event.target.value)}
               error={Boolean(fieldErrors.correctAnswer)}
-              helperText={fieldErrors.correctAnswer || "Select A, B, C, D, or E."}
+              helperText={
+                fieldErrors.correctAnswer || "Select A, B, C, D, or E."
+              }
               className="editor-field"
             >
               {(["A", "B", "C", "D", "E"] as const).map((answer) => (
@@ -330,8 +324,15 @@ export function QuestionEditor({
           >
             Delete
           </Button>
-        ) : null}
-
+        ) : null}{" "}
+        <Button
+          component={Link}
+          href="/"
+          startIcon={<ArrowBackRoundedIcon />}
+          variant="outlined"
+        >
+          Back to Questions
+        </Button>{" "}
         <Button
           variant="contained"
           startIcon={questionId ? <CheckRoundedIcon /> : <AddRoundedIcon />}
