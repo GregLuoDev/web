@@ -18,6 +18,7 @@ import {
   setSelectedQuestion,
 } from "@/store/questionsSlice";
 import type { Question } from "@/types/question";
+import { QuestionValue } from "./QuestionValue";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -34,6 +35,12 @@ export function QuestionGrid() {
         flex: 1.8,
         minWidth: 260,
         sortable: true,
+        cellRenderer: (params: ICellRendererParams<Question>) => {
+          const question = params.data;
+          return question ? (
+            <QuestionValue value={question.content} imageMaxHeight={40} />
+          ) : null;
+        },
       },
       {
         field: "correctAnswer",
@@ -51,7 +58,12 @@ export function QuestionGrid() {
           return (
             <Chip
               size="small"
-              label={`${question.correctAnswer}: ${question[answerKey]}`}
+              label={
+                <QuestionValue
+                  value={`${question.correctAnswer}: ${question[answerKey]}`}
+                  imageMaxHeight={28}
+                />
+              }
               className="answer-chip"
             />
           );
@@ -113,7 +125,7 @@ export function QuestionGrid() {
           pagination
           paginationPageSize={10}
           defaultColDef={{ resizable: true, filter: true }}
-          rowHeight={52}
+          rowHeight={80}
           headerHeight={44}
           getRowId={(params) => String(params.data.id)}
           onRowDoubleClicked={(event) => {

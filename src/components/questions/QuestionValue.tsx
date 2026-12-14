@@ -1,6 +1,14 @@
 import { Box } from "@mui/material";
 
-export function QuestionValue({ value }: { value: string }) {
+interface QuestionValueProps {
+  value: string;
+  imageMaxHeight?: number;
+}
+
+export function QuestionValue({
+  value,
+  imageMaxHeight,
+}: QuestionValueProps) {
   const imagePattern = /!\[([^\]]*)\]\((data:image\/[^)]+)\)/g;
   const parts: React.ReactNode[] = [];
   let cursor = 0;
@@ -16,7 +24,14 @@ export function QuestionValue({ value }: { value: string }) {
         alt={match[1] || "Pasted question image"}
         style={{
           display: "block",
-          marginBlock: 8,
+          ...(imageMaxHeight
+            ? {
+                maxWidth: "100%",
+                maxHeight: imageMaxHeight,
+                objectFit: "contain" as const,
+              }
+            : {}),
+          marginBlock: imageMaxHeight ? 2 : 8,
         }}
       />,
     );
