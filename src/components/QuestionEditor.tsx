@@ -27,6 +27,10 @@ import { api } from "@/api";
 import type { QuestionInput } from "@/types/question";
 import { ClipboardField } from "./ClipboardField";
 
+type QuestionFormInput = Omit<QuestionInput, "correctAnswer"> & {
+  correctAnswer: QuestionInput["correctAnswer"] | "";
+};
+
 const questionSchema = z.object({
   subject: z.string().trim().min(0),
   content: z.string().trim().min(1, "Question content is required."),
@@ -37,13 +41,14 @@ const questionSchema = z.object({
   correctAnswer: z.enum(["A", "B", "C", "D"], {
     message: "Select A, B, C, or D.",
   }),
+  note: z.string(),
 });
 
 interface QuestionEditorProps {
   questionId?: number;
 }
 
-const emptyInput: QuestionInput = {
+const emptyInput: QuestionFormInput = {
   subject: "Math",
   content: "",
   answerA: "",
@@ -56,7 +61,7 @@ const emptyInput: QuestionInput = {
 
 export function QuestionEditor({ questionId }: QuestionEditorProps) {
   const router = useRouter();
-  const [input, setInput] = useState<QuestionInput>(emptyInput);
+  const [input, setInput] = useState<QuestionFormInput>(emptyInput);
   const [loading, setLoading] = useState(Boolean(questionId));
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -98,7 +103,7 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     };
   }, [questionId]);
 
-  const update = (field: keyof QuestionInput, value: string) => {
+  const update = (field: keyof QuestionFormInput, value: string) => {
     setInput((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: "" }));
   };
@@ -121,8 +126,8 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
 
     setSaving(true);
     try {
-      if (questionId) await api.updateQuestion(questionId, input);
-      else await api.createQuestion(input);
+      if (questionId) await api.updateQuestion(questionId, result.data);
+      else await api.createQuestion(result.data);
       router.push("/");
     } catch (caught) {
       setSaveError(
