@@ -14,14 +14,17 @@ vi.mock("@/lib/question-services", () => ({
   getQuestionRepository: () => repository,
 }));
 
-import { GET as listQuestions, POST as createQuestion } from "@/app/api/questions/route";
+import {
+  GET as listQuestions,
+  POST as createQuestion,
+} from "@/app/api/questions/route";
 import {
   DELETE as deleteQuestion,
   GET as getQuestion,
   PUT as updateQuestion,
 } from "@/app/api/questions/[id]/route";
 import { GET as health } from "@/app/api/health/route";
-import type { Question } from "@shared/types/question";
+import { Question } from "@/types/question";
 
 const question: Question = {
   id: 1042,
@@ -50,7 +53,8 @@ const input = {
 function request(path: string, method = "GET", body?: unknown): Request {
   return new Request(`http://localhost${path}`, {
     method,
-    headers: body === undefined ? undefined : { "content-type": "application/json" },
+    headers:
+      body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
@@ -81,10 +85,15 @@ describe("question API routes", () => {
   });
 
   it("creates a question and accepts embedded clipboard image data", async () => {
-    const created = { ...input, content: "Question ![Pasted image](data:image/png;base64,aGVsbG8=)" };
+    const created = {
+      ...input,
+      content: "Question ![Pasted image](data:image/png;base64,aGVsbG8=)",
+    };
     const saved = { ...question, content: created.content };
     repository.create.mockResolvedValue(saved);
-    const response = await createQuestion(request("/api/questions", "POST", created));
+    const response = await createQuestion(
+      request("/api/questions", "POST", created),
+    );
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ question: saved });
@@ -93,25 +102,35 @@ describe("question API routes", () => {
 
   it("rejects malformed image data before persistence", async () => {
     const response = await createQuestion(
-      request("/api/questions", "POST", { ...input, answerA: "![image](data:image/svg+xml;base64,PHN2Zz4=)" }),
+      request("/api/questions", "POST", {
+        ...input,
+        answerA: "![image](data:image/svg+xml;base64,PHN2Zz4=)",
+      }),
     );
 
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      error: { code: "VALIDATION_ERROR", message: "Pasted images must be PNG, JPEG, GIF, or WebP data URLs." },
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Pasted images must be PNG, JPEG, GIF, or WebP data URLs.",
+      },
     });
     expect(repository.create).not.toHaveBeenCalled();
   });
 
   it("rejects invalid JSON bodies", async () => {
-    const response = await createQuestion(new Request("http://localhost/api/questions", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: "{invalid",
-    }));
+    const response = await createQuestion(
+      new Request("http://localhost/api/questions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{invalid",
+      }),
+    );
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ error: { code: "BAD_REQUEST" } });
+    expect(await response.json()).toMatchObject({
+      error: { code: "BAD_REQUEST" },
+    });
   });
 
   it("gets, updates, and deletes a question by id", async () => {
@@ -119,26 +138,47 @@ describe("question API routes", () => {
     repository.update.mockResolvedValue({ ...question, subject: "Biology II" });
     repository.delete.mockResolvedValue(true);
 
-    const getResponse = await getQuestion(request("/api/questions/1042"), routeContext("1042"));
-    const putResponse = await updateQuestion(request("/api/questions/1042", "PUT", input), routeContext("1042"));
-    const deleteResponse = await deleteQuestion(request("/api/questions/1042", "DELETE"), routeContext("1042"));
+    const getResponse = await getQuestion(
+      request("/api/questions/1042"),
+      routeContext("1042"),
+    );
+    const putResponse = await updateQuestion(
+      request("/api/questions/1042", "PUT", input),
+      routeContext("1042"),
+    );
+    const deleteResponse = await deleteQuestion(
+      request("/api/questions/1042", "DELETE"),
+      routeContext("1042"),
+    );
 
     expect(getResponse.status).toBe(200);
     expect(await getResponse.json()).toEqual({ question });
     expect(putResponse.status).toBe(200);
-    expect(await putResponse.json()).toMatchObject({ question: { subject: "Biology II" } });
+    expect(await putResponse.json()).toMatchObject({
+      question: { subject: "Biology II" },
+    });
     expect(deleteResponse.status).toBe(204);
   });
 
   it("returns not-found for missing records and malformed IDs", async () => {
     repository.getById.mockResolvedValue(null);
-    const missing = await getQuestion(request("/api/questions/42"), routeContext("42"));
-    const invalid = await getQuestion(request("/api/questions/0"), routeContext("0"));
+    const missing = await getQuestion(
+      request("/api/questions/42"),
+      routeContext("42"),
+    );
+    const invalid = await getQuestion(
+      request("/api/questions/0"),
+      routeContext("0"),
+    );
 
     expect(missing.status).toBe(404);
-    expect(await missing.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
+    expect(await missing.json()).toMatchObject({
+      error: { code: "NOT_FOUND" },
+    });
     expect(invalid.status).toBe(422);
-    expect(await invalid.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    expect(await invalid.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
   });
 
   it("reports database health as healthy or unavailable", async () => {
@@ -148,8 +188,14 @@ describe("question API routes", () => {
     const unavailable = await health();
 
     expect(healthy.status).toBe(200);
-    expect(await healthy.json()).toEqual({ status: "healthy", services: { mysql: "healthy" } });
+    expect(await healthy.json()).toEqual({
+      status: "healthy",
+      services: { mysql: "healthy" },
+    });
     expect(unavailable.status).toBe(503);
-    expect(await unavailable.json()).toEqual({ status: "unhealthy", services: { mysql: "unhealthy" } });
+    expect(await unavailable.json()).toEqual({
+      status: "unhealthy",
+      services: { mysql: "unhealthy" },
+    });
   });
 });

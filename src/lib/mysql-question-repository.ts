@@ -1,5 +1,9 @@
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
-import type { Question, QuestionInput, QuestionListResponse } from "@shared/types/question";
+import type {
+  Question,
+  QuestionInput,
+  QuestionListResponse,
+} from "../types/question";
 import type { QuestionRepository } from "./question-repository";
 
 interface DatabaseQuestion extends RowDataPacket {
@@ -19,7 +23,9 @@ let pool: Pool | undefined;
 
 function getPool(): Pool {
   if (pool) return pool;
-  const url = new URL(process.env.DATABASE_URL ?? "mysql://app:app@localhost:3306/exam_bank");
+  const url = new URL(
+    process.env.DATABASE_URL ?? "mysql://app:app@localhost:3306/exam_bank",
+  );
   if (url.protocol !== "mysql:" && url.protocol !== "mysql2:") {
     throw new Error("DATABASE_URL must use the mysql:// scheme.");
   }
@@ -89,10 +95,20 @@ export class MySqlQuestionRepository implements QuestionRepository {
     const [result] = await getPool().execute<mysql.ResultSetHeader>(
       `INSERT INTO questions (subject, content, answer_a, answer_b, answer_c, answer_d, correct_answer, note)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [input.subject, input.content, input.answerA, input.answerB, input.answerC, input.answerD, input.correctAnswer, input.note],
+      [
+        input.subject,
+        input.content,
+        input.answerA,
+        input.answerB,
+        input.answerC,
+        input.answerD,
+        input.correctAnswer,
+        input.note,
+      ],
     );
     const question = await this.getById(result.insertId);
-    if (!question) throw new Error("The new question could not be read after insert.");
+    if (!question)
+      throw new Error("The new question could not be read after insert.");
     return question;
   }
 
@@ -101,13 +117,26 @@ export class MySqlQuestionRepository implements QuestionRepository {
       `UPDATE questions
        SET subject = ?, content = ?, answer_a = ?, answer_b = ?, answer_c = ?, answer_d = ?, correct_answer = ?, note = ?
        WHERE id = ?`,
-      [input.subject, input.content, input.answerA, input.answerB, input.answerC, input.answerD, input.correctAnswer, input.note, id],
+      [
+        input.subject,
+        input.content,
+        input.answerA,
+        input.answerB,
+        input.answerC,
+        input.answerD,
+        input.correctAnswer,
+        input.note,
+        id,
+      ],
     );
     return this.getById(id);
   }
 
   async delete(id: number): Promise<boolean> {
-    const [result] = await getPool().execute<mysql.ResultSetHeader>("DELETE FROM questions WHERE id = ?", [id]);
+    const [result] = await getPool().execute<mysql.ResultSetHeader>(
+      "DELETE FROM questions WHERE id = ?",
+      [id],
+    );
     return result.affectedRows > 0;
   }
 
