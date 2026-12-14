@@ -34,6 +34,7 @@ const question: Question = {
   answerB: "Mitochondrion",
   answerC: "Ribosome",
   answerD: "Golgi apparatus",
+  answerE: "Chloroplast",
   correctAnswer: "B",
   updateAt: "2026-11-27 09:42",
   note: "",
@@ -46,6 +47,7 @@ const input = {
   answerB: question.answerB,
   answerC: question.answerC,
   answerD: question.answerD,
+  answerE: question.answerE,
   correctAnswer: question.correctAnswer,
   note: question.note,
 };
@@ -87,9 +89,14 @@ describe("question API routes", () => {
   it("creates a question and accepts embedded clipboard image data", async () => {
     const created = {
       ...input,
+      correctAnswer: "E" as const,
       content: "Question ![Pasted image](data:image/png;base64,aGVsbG8=)",
     };
-    const saved = { ...question, content: created.content };
+    const saved = {
+      ...question,
+      content: created.content,
+      correctAnswer: created.correctAnswer,
+    };
     repository.create.mockResolvedValue(saved);
     const response = await createQuestion(
       request("/api/questions", "POST", created),

@@ -29,16 +29,71 @@ afterEach(() => {
 });
 
 describe("QuestionEditor", () => {
+  it("creates a new question from the selected duplicate source", async () => {
+    const sourceQuestion: Question = {
+      id: 21,
+      subject: "Math",
+      content: "What is 2 + 2?",
+      answerA: "4",
+      answerB: "3",
+      answerC: "",
+      answerD: "",
+      answerE: "",
+      correctAnswer: "A",
+      updateAt: "2026-12-14 22:00",
+      note: "Original note",
+    };
+    const duplicateQuestion: Question = { ...sourceQuestion, id: 22 };
+    const incompleteSourceQuestion = { ...sourceQuestion };
+    Reflect.deleteProperty(incompleteSourceQuestion, "answerE");
+    vi.mocked(api.getQuestion).mockResolvedValue(incompleteSourceQuestion);
+    vi.mocked(api.createQuestion).mockResolvedValue(duplicateQuestion);
+    vi.mocked(api.listQuestions).mockResolvedValue({
+      items: [sourceQuestion, duplicateQuestion],
+      total: 2,
+    });
+
+    render(
+      <Provider store={makeStore()}>
+        <QuestionEditor duplicateQuestionId={sourceQuestion.id} />
+      </Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("textbox", { name: /Question content/ }),
+      ).toHaveValue(sourceQuestion.content);
+    });
+    expect(api.getQuestion).toHaveBeenCalledWith(sourceQuestion.id);
+    fireEvent.click(screen.getByRole("button", { name: "Create Question" }));
+
+    await waitFor(() => {
+      expect(api.createQuestion).toHaveBeenCalledWith({
+        subject: sourceQuestion.subject,
+        content: sourceQuestion.content,
+        answerA: sourceQuestion.answerA,
+        answerB: sourceQuestion.answerB,
+        answerC: sourceQuestion.answerC,
+        answerD: sourceQuestion.answerD,
+        answerE: sourceQuestion.answerE,
+        correctAnswer: sourceQuestion.correctAnswer,
+        note: sourceQuestion.note,
+      });
+    });
+    expect(api.updateQuestion).not.toHaveBeenCalled();
+  });
+
   it("refreshes the question list after creating a question", async () => {
     const savedQuestion: Question = {
       id: 1042,
-      subject: "Math",
+      subject: "TS",
       content: "What is 2 + 2?",
       answerA: "4",
       answerB: "",
       answerC: "",
       answerD: "",
-      correctAnswer: "A",
+      answerE: "5",
+      correctAnswer: "E",
       updateAt: "2026-12-14 22:00",
       note: "",
     };
@@ -55,20 +110,33 @@ describe("QuestionEditor", () => {
       </Provider>,
     );
 
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: /Subject/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "TS" }));
+    expect(screen.getByRole("combobox", { name: /Subject/ })).toHaveTextContent(
+      "TS",
+    );
+
     fireEvent.change(screen.getByRole("textbox", { name: /Question content/ }), {
       target: { value: savedQuestion.content },
     });
     fireEvent.change(screen.getByRole("textbox", { name: /Answer A/ }), {
       target: { value: savedQuestion.answerA },
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /Correct answer/ }), {
-      target: { value: savedQuestion.correctAnswer },
+    fireEvent.change(screen.getByRole("textbox", { name: /Answer E/ }), {
+      target: { value: savedQuestion.answerE },
     });
+    fireEvent.mouseDown(
+      screen.getByRole("combobox", { name: /Correct answer/ }),
+    );
+    fireEvent.click(await screen.findByRole("option", { name: "Answer E" }));
     fireEvent.click(screen.getByRole("button", { name: "Create Question" }));
 
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith("/");
     });
+    expect(api.createQuestion).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: "TS" }),
+    );
     expect(api.listQuestions).toHaveBeenCalledTimes(1);
     expect(store.getState().questions.items).toEqual([savedQuestion]);
   });

@@ -14,6 +14,7 @@ interface DatabaseQuestion extends RowDataPacket {
   answerB: string;
   answerC: string;
   answerD: string;
+  answerE: string;
   correctAnswer: Question["correctAnswer"];
   updateAt: string;
   note: string;
@@ -60,6 +61,7 @@ function toQuestion(row: DatabaseQuestion): Question {
     answerB: row.answerB,
     answerC: row.answerC,
     answerD: row.answerD,
+    answerE: row.answerE,
     correctAnswer: row.correctAnswer,
     updateAt: row.updateAt,
     note: row.note,
@@ -68,7 +70,8 @@ function toQuestion(row: DatabaseQuestion): Question {
 
 const SELECT_COLUMNS = `
   id, subject, content, answer_a AS answerA, answer_b AS answerB,
-  answer_c AS answerC, answer_d AS answerD, correct_answer AS correctAnswer,
+  answer_c AS answerC, answer_d AS answerD, answer_e AS answerE,
+  correct_answer AS correctAnswer,
   DATE_FORMAT(update_at, '%Y-%m-%d %H:%i') AS updateAt, note
 `;
 
@@ -93,8 +96,8 @@ export class MySqlQuestionRepository implements QuestionRepository {
 
   async create(input: QuestionInput): Promise<Question> {
     const [result] = await getPool().execute<mysql.ResultSetHeader>(
-      `INSERT INTO questions (subject, content, answer_a, answer_b, answer_c, answer_d, correct_answer, note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO questions (subject, content, answer_a, answer_b, answer_c, answer_d, answer_e, correct_answer, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         input.subject,
         input.content,
@@ -102,6 +105,7 @@ export class MySqlQuestionRepository implements QuestionRepository {
         input.answerB,
         input.answerC,
         input.answerD,
+        input.answerE,
         input.correctAnswer,
         input.note,
       ],
@@ -115,7 +119,7 @@ export class MySqlQuestionRepository implements QuestionRepository {
   async update(id: number, input: QuestionInput): Promise<Question | null> {
     await getPool().execute<mysql.ResultSetHeader>(
       `UPDATE questions
-       SET subject = ?, content = ?, answer_a = ?, answer_b = ?, answer_c = ?, answer_d = ?, correct_answer = ?, note = ?
+       SET subject = ?, content = ?, answer_a = ?, answer_b = ?, answer_c = ?, answer_d = ?, answer_e = ?, correct_answer = ?, note = ?
        WHERE id = ?`,
       [
         input.subject,
@@ -124,6 +128,7 @@ export class MySqlQuestionRepository implements QuestionRepository {
         input.answerB,
         input.answerC,
         input.answerD,
+        input.answerE,
         input.correctAnswer,
         input.note,
         id,

@@ -40,14 +40,16 @@ const questionSchema = z.object({
   answerB: z.string().trim().min(0),
   answerC: z.string().trim().min(0),
   answerD: z.string().trim().min(0),
-  correctAnswer: z.enum(["A", "B", "C", "D"], {
-    message: "Select A, B, C, or D.",
+  answerE: z.string().trim().min(0),
+  correctAnswer: z.enum(["A", "B", "C", "D", "E"], {
+    message: "Select A, B, C, D, or E.",
   }),
   note: z.string(),
 });
 
 interface QuestionEditorProps {
   questionId?: number;
+  duplicateQuestionId?: number;
 }
 
 const emptyInput: QuestionFormInput = {
@@ -57,15 +59,21 @@ const emptyInput: QuestionFormInput = {
   answerB: "",
   answerC: "",
   answerD: "",
+  answerE: "",
   correctAnswer: "",
   note: "",
 };
 
-export function QuestionEditor({ questionId }: QuestionEditorProps) {
+export function QuestionEditor({
+  questionId,
+  duplicateQuestionId,
+}: QuestionEditorProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [input, setInput] = useState<QuestionFormInput>(emptyInput);
-  const [loading, setLoading] = useState(Boolean(questionId));
+  const [loading, setLoading] = useState(
+    Boolean(questionId || duplicateQuestionId),
+  );
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -73,21 +81,23 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
-    if (!questionId) return;
+    const sourceQuestionId = questionId ?? duplicateQuestionId;
+    if (!sourceQuestionId) return;
     let active = true;
     void api
-      .getQuestion(questionId)
+      .getQuestion(sourceQuestionId)
       .then((question) => {
         if (!active) return;
         setInput({
-          subject: question.subject,
-          content: question.content,
-          answerA: question.answerA,
-          answerB: question.answerB,
-          answerC: question.answerC,
-          answerD: question.answerD,
-          correctAnswer: question.correctAnswer,
-          note: question.note,
+          subject: question.subject ?? "Math",
+          content: question.content ?? "",
+          answerA: question.answerA ?? "",
+          answerB: question.answerB ?? "",
+          answerC: question.answerC ?? "",
+          answerD: question.answerD ?? "",
+          answerE: question.answerE ?? "",
+          correctAnswer: question.correctAnswer ?? "",
+          note: question.note ?? "",
         });
       })
       .catch((caught: unknown) => {
@@ -104,7 +114,7 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     return () => {
       active = false;
     };
-  }, [questionId]);
+  }, [questionId, duplicateQuestionId]);
 
   const update = (field: keyof QuestionFormInput, value: string) => {
     setInput((current) => ({ ...current, [field]: value }));
@@ -203,7 +213,7 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
             {questionId ? "Edit Question" : "Create Question"}
           </Typography>
           <Typography color="text.secondary">
-            Add a question, four answers, and optional clipboard images
+            Add a question, five answers, and optional clipboard images
           </Typography>
         </Box>
         <Button
@@ -243,12 +253,13 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
                 minRows={4}
               />
             </Box>
-            {(["A", "B", "C", "D"] as const).map((answer) => {
+            {(["A", "B", "C", "D", "E"] as const).map((answer) => {
               const field = `answer${answer}` as
                 | "answerA"
                 | "answerB"
                 | "answerC"
-                | "answerD";
+                | "answerD"
+                | "answerE";
               return (
                 <Box className="editor-field" key={answer}>
                   <ClipboardField
@@ -271,16 +282,17 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
               value={input.correctAnswer}
               onChange={(event) => update("correctAnswer", event.target.value)}
               error={Boolean(fieldErrors.correctAnswer)}
-              helperText={fieldErrors.correctAnswer || "Select A, B, C, or D."}
+              helperText={fieldErrors.correctAnswer || "Select A, B, C, D, or E."}
               className="editor-field"
             >
-              {(["A", "B", "C", "D"] as const).map((answer) => (
+              {(["A", "B", "C", "D", "E"] as const).map((answer) => (
                 <MenuItem key={answer} value={answer}>
                   Answer {answer}
                 </MenuItem>
               ))}
             </TextField>
             <TextField
+              select
               required
               label="Subject"
               value={input.subject}
@@ -288,7 +300,13 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
               error={Boolean(fieldErrors.subject)}
               helperText={fieldErrors.subject}
               className="editor-field"
-            />
+            >
+              {["Math", "TS", "English"].map((subject) => (
+                <MenuItem key={subject} value={subject}>
+                  {subject}
+                </MenuItem>
+              ))}
+            </TextField>
             <Box className="editor-field editor-field--full">
               <ClipboardField
                 label="Note"

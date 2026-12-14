@@ -22,6 +22,7 @@ const question: Question = {
   answerB: "Choice B",
   answerC: "Choice C",
   answerD: "Choice D",
+  answerE: "Choice E",
   correctAnswer: "A",
   updateAt: "2026-11-29",
   note: "",
@@ -58,7 +59,7 @@ describe("TestPage", () => {
     await renderTestPage([question]);
 
     const correctChoice = await screen.findByRole("button", {
-      name: "D. Correct choice",
+      name: "E. Correct choice",
     });
     fireEvent.click(correctChoice);
     fireEvent.click(screen.getByRole("button", { name: "Submit answer" }));

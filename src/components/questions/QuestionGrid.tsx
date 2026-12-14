@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { Box, Button, Chip, Paper } from "@mui/material";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import FileCopyRoundedIcon from "@mui/icons-material/FileCopyRounded";
 import { AgGridReact } from "ag-grid-react";
 import {
   AllCommunityModule,
@@ -45,7 +46,8 @@ export function QuestionGrid() {
             | "answerA"
             | "answerB"
             | "answerC"
-            | "answerD";
+            | "answerD"
+            | "answerE";
           return (
             <Chip
               size="small"
@@ -59,7 +61,7 @@ export function QuestionGrid() {
       { field: "updateAt", headerName: "Updated", width: 180, sortable: true },
       {
         headerName: "",
-        width: 150,
+        width: 260,
         sortable: false,
         filter: false,
         cellRenderer: (params: ICellRendererParams<Question>) => {
@@ -74,6 +76,14 @@ export function QuestionGrid() {
                 startIcon={<EditRoundedIcon />}
               >
                 Edit
+              </Button>
+              <Button
+                component={Link}
+                href={`/questions/new?duplicate=${question.id}`}
+                size="small"
+                startIcon={<FileCopyRoundedIcon />}
+              >
+                Duplicate
               </Button>
               <Button
                 size="small"

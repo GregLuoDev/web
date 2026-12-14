@@ -50,7 +50,7 @@ export function QuestionDetailsDialog() {
               ANSWERS
             </Typography>
             <Box sx={{ display: "grid", gap: 1 }}>
-              {(["A", "B", "C", "D"] as const).map((answer) => {
+              {(["A", "B", "C", "D", "E"] as const).map((answer) => {
                 const value = selectedQuestion[`answer${answer}`];
                 const correct = selectedQuestion.correctAnswer === answer;
                 return (

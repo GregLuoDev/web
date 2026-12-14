@@ -9,7 +9,8 @@ export const questionInputSchema = z.object({
   answerB: fieldText,
   answerC: fieldText,
   answerD: fieldText,
-  correctAnswer: z.enum(["A", "B", "C", "D"]),
+  answerE: fieldText,
+  correctAnswer: z.enum(["A", "B", "C", "D", "E"]),
   note: fieldText.default(""),
 }).strict();
 

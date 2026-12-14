@@ -1,4 +1,4 @@
-export type CorrectAnswer = "A" | "B" | "C" | "D";
+export type CorrectAnswer = "A" | "B" | "C" | "D" | "E";
 
 export interface Question {
   id: number;
@@ -8,6 +8,7 @@ export interface Question {
   answerB: string;
   answerC: string;
   answerD: string;
+  answerE: string;
   correctAnswer: CorrectAnswer;
   updateAt: string;
   note: string;
@@ -20,6 +21,7 @@ export interface QuestionInput {
   answerB: string;
   answerC: string;
   answerD: string;
+  answerE: string;
   correctAnswer: CorrectAnswer;
   note: string;
 }

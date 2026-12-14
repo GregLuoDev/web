@@ -22,7 +22,7 @@ interface AnswerOption {
   text: string;
 }
 
-const answerKeys: CorrectAnswer[] = ["A", "B", "C", "D"];
+const answerKeys: CorrectAnswer[] = ["A", "B", "C", "D", "E"];
 
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];
