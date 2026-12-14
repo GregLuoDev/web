@@ -16,9 +16,6 @@ export function QuestionValue({ value }: { value: string }) {
         alt={match[1] || "Pasted question image"}
         style={{
           display: "block",
-          maxWidth: "100%",
-          maxHeight: 320,
-          objectFit: "contain",
           marginBlock: 8,
         }}
       />,
@@ -33,7 +30,7 @@ export function QuestionValue({ value }: { value: string }) {
       component="span"
       sx={{
         display: "inline-block",
-        whiteSpace: "pre-wrap",
+        // whiteSpace: "pre-wrap",
         overflowWrap: "anywhere",
         minWidth: 0,
       }}

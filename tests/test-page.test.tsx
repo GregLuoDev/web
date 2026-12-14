@@ -68,6 +68,27 @@ describe("TestPage", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
   });
 
+  it("only shows answers with non-empty text", async () => {
+    await renderTestPage([
+      {
+        ...question,
+        answerB: "",
+        answerC: "   ",
+        answerD: "Visible choice",
+        answerE: "",
+      },
+    ]);
+
+    const choices = screen
+      .getAllByRole("button")
+      .filter((button) => button.hasAttribute("aria-pressed"));
+
+    expect(choices).toHaveLength(2);
+    expect(choices.map((button) => button.textContent)).toEqual(
+      expect.arrayContaining(["Correct choice", "Visible choice"]),
+    );
+  });
+
   it("shows an empty state when there are no questions", async () => {
     await renderTestPage([]);
 

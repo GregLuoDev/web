@@ -38,7 +38,9 @@ function shuffle<T>(items: T[]): T[] {
 
 function getShuffledAnswers(question: Question): AnswerOption[] {
   return shuffle(
-    answerKeys.map((key) => ({ key, text: question[`answer${key}`] })),
+    answerKeys
+      .map((key) => ({ key, text: question[`answer${key}`] }))
+      .filter((answer) => answer.text.trim().length > 0),
   );
 }
 
@@ -175,9 +177,6 @@ function QuizSession({ items }: { items: Question[] }) {
                       whiteSpace: "normal",
                     }}
                   >
-                    <Typography component="span" sx={{ fontWeight: 800 }}>
-                      {answerKeys[index]}.
-                    </Typography>
                     <QuestionValue value={answer.text} />
                   </Button>
                 );

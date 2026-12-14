@@ -38,6 +38,110 @@ function partsForValue(value: string): ImagePart[] {
   return parts;
 }
 
+function textForValue(value: string): string {
+  return partsForValue(value)
+    .filter((part) => part.type === "text")
+    .map((part) => part.value)
+    .join("");
+}
+
+function imageMarkup(part: ImagePart): string {
+  return `![${part.alt ?? ""}](${part.value})`;
+}
+
+function updateTextValue(value: string, nextText: string): string {
+  const parts = partsForValue(value);
+  const currentText = parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.value)
+    .join("");
+  let prefix = 0;
+  while (
+    prefix < currentText.length &&
+    prefix < nextText.length &&
+    currentText[prefix] === nextText[prefix]
+  ) {
+    prefix += 1;
+  }
+  let suffix = 0;
+  while (
+    suffix < currentText.length - prefix &&
+    suffix < nextText.length - prefix &&
+    currentText[currentText.length - suffix - 1] ===
+      nextText[nextText.length - suffix - 1]
+  ) {
+    suffix += 1;
+  }
+
+  const currentEnd = currentText.length - suffix;
+  const replacement = nextText.slice(prefix, nextText.length - suffix);
+  let textOffset = 0;
+  let inserted = false;
+  let result = "";
+
+  for (const part of parts) {
+    if (part.type === "image") {
+      result += imageMarkup(part);
+      continue;
+    }
+
+    const partEnd = textOffset + part.value.length;
+    const keepStart = Math.max(
+      0,
+      Math.min(part.value.length, prefix - textOffset),
+    );
+    const keepEnd = Math.max(
+      keepStart,
+      Math.min(part.value.length, currentEnd - textOffset),
+    );
+    result += part.value.slice(0, keepStart);
+    if (!inserted && prefix <= partEnd) {
+      result += replacement;
+      inserted = true;
+    }
+    result += part.value.slice(keepEnd);
+    textOffset = partEnd;
+  }
+
+  return inserted ? result : result + replacement;
+}
+
+function insertImageAtTextOffset(
+  value: string,
+  textOffset: number,
+  image: string,
+): string {
+  const parts = partsForValue(value);
+  let currentOffset = 0;
+  let inserted = false;
+  let result = "";
+
+  for (const part of parts) {
+    if (part.type === "image") {
+      result += imageMarkup(part);
+      continue;
+    }
+
+    const partEnd = currentOffset + part.value.length;
+    if (!inserted && textOffset <= partEnd) {
+      const localOffset = Math.max(
+        0,
+        Math.min(part.value.length, textOffset - currentOffset),
+      );
+      result +=
+        part.value.slice(0, localOffset) +
+        image +
+        part.value.slice(localOffset);
+      inserted = true;
+    } else {
+      result += part.value;
+    }
+    currentOffset = partEnd;
+  }
+
+  return inserted ? result : result + image;
+}
+
 export function ClipboardField({
   label,
   value,
@@ -51,6 +155,7 @@ export function ClipboardField({
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const parts = partsForValue(value);
+  const textValue = textForValue(value);
 
   const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
     const item = Array.from(event.clipboardData.items).find((entry) =>
@@ -76,9 +181,12 @@ export function ClipboardField({
     reader.onload = () => {
       if (typeof reader.result !== "string") return;
       const input = inputRef.current;
-      const start = input?.selectionStart ?? value.length;
+      const start = input?.selectionStart ?? textValue.length;
       const end = input?.selectionEnd ?? start;
-      const next = `${value.slice(0, start)}![Pasted image](${reader.result})${value.slice(end)}`;
+      const nextText = textValue.slice(0, start) + textValue.slice(end);
+      const image = `![Pasted image](${reader.result})`;
+      const textUpdatedValue = updateTextValue(value, nextText);
+      const next = insertImageAtTextOffset(textUpdatedValue, start, image);
       setPasteError(null);
       onChange(next);
     };
@@ -91,8 +199,8 @@ export function ClipboardField({
         inputRef={inputRef}
         fullWidth
         label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        value={textValue}
+        onChange={(event) => onChange(updateTextValue(value, event.target.value))}
         onPaste={handlePaste}
         multiline={multiline}
         minRows={minRows}
@@ -126,11 +234,7 @@ export function ClipboardField({
                 src={part.value}
                 alt={part.alt ?? "Pasted"}
               />
-            ) : (
-              <Typography component="span" key={index} className="preview-text">
-                {part.value}
-              </Typography>
-            ),
+            ) : null,
           )}
         </Box>
       ) : null}
