@@ -10,7 +10,7 @@ export const questionInputSchema = z.object({
   answerC: fieldText,
   answerD: fieldText,
   correctAnswer: z.enum(["A", "B", "C", "D"]),
-  note: z.string().max(100_000).default(""),
+  note: fieldText.default(""),
 }).strict();
 
 export const questionIdSchema = z.coerce.number().int().positive().max(2_147_483_647);

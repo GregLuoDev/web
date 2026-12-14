@@ -100,6 +100,21 @@ describe("question API routes", () => {
     expect(repository.create).toHaveBeenCalledWith(created);
   });
 
+  it("creates a question with a note image larger than a MySQL TEXT value", async () => {
+    const note = `![Pasted image](data:image/png;base64,${Buffer.alloc(75_000).toString("base64")})`;
+    const created = { ...input, note };
+    const saved = { ...question, note };
+    repository.create.mockResolvedValue(saved);
+
+    const response = await createQuestion(
+      request("/api/questions", "POST", created),
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ question: saved });
+    expect(repository.create).toHaveBeenCalledWith(created);
+  });
+
   it("rejects malformed image data before persistence", async () => {
     const response = await createQuestion(
       request("/api/questions", "POST", {

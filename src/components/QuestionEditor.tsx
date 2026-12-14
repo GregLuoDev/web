@@ -24,6 +24,8 @@ import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
 import { z } from "zod";
 import { api } from "@/api";
+import { useAppDispatch } from "@/store/hooks";
+import { fetchQuestions } from "@/store/questionsSlice";
 import type { QuestionInput } from "@/types/question";
 import { ClipboardField } from "./ClipboardField";
 
@@ -61,6 +63,7 @@ const emptyInput: QuestionFormInput = {
 
 export function QuestionEditor({ questionId }: QuestionEditorProps) {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [input, setInput] = useState<QuestionFormInput>(emptyInput);
   const [loading, setLoading] = useState(Boolean(questionId));
   const [saving, setSaving] = useState(false);
@@ -128,6 +131,7 @@ export function QuestionEditor({ questionId }: QuestionEditorProps) {
     try {
       if (questionId) await api.updateQuestion(questionId, result.data);
       else await api.createQuestion(result.data);
+      await dispatch(fetchQuestions());
       router.push("/");
     } catch (caught) {
       setSaveError(

@@ -23,6 +23,7 @@ export async function POST(request: Request): Promise<Response> {
       parsed.data.answerB,
       parsed.data.answerC,
       parsed.data.answerD,
+      parsed.data.note,
     ]);
     const question = await getQuestionRepository().create(parsed.data);
     return Response.json({ question }, { status: 201 });

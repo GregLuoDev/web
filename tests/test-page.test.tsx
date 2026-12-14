@@ -88,6 +88,17 @@ describe("TestPage", () => {
     ).toHaveAttribute("src", "data:image/png;base64,aGVsbG8=");
   });
 
+  it("shows and hides the current question note on demand", async () => {
+    await renderTestPage([{ ...question, note: "Review this explanation." }]);
+
+    expect(screen.queryByText("Review this explanation.")).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Show note" }));
+    expect(screen.getByText("Review this explanation.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide note" }));
+    expect(screen.queryByText("Review this explanation.")).not.toBeInTheDocument();
+  });
+
   it("deletes the current question after confirmation", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     vi.mocked(api.deleteQuestion).mockResolvedValue({ success: true });

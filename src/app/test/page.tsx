@@ -78,6 +78,7 @@ function QuizSession({ items }: { items: Question[] }) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [noteVisible, setNoteVisible] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const question = questions[questionIndex];
   const answers = answersByQuestion[questionIndex] ?? [];
@@ -89,6 +90,7 @@ function QuizSession({ items }: { items: Question[] }) {
     setQuestionIndex((current) => (current + 1) % questions.length);
     setSelectedIndex(null);
     setSubmitted(false);
+    setNoteVisible(false);
   };
 
   const deleteCurrentQuestion = async () => {
@@ -109,6 +111,7 @@ function QuizSession({ items }: { items: Question[] }) {
     );
     setSelectedIndex(null);
     setSubmitted(false);
+    setNoteVisible(false);
   };
 
   return (
@@ -180,6 +183,28 @@ function QuizSession({ items }: { items: Question[] }) {
                 );
               })}
             </Box>
+
+            {question.note ? (
+              <Box sx={{ mt: 2 }}>
+                <Button
+                  aria-expanded={noteVisible}
+                  aria-controls="question-note"
+                  onClick={() => setNoteVisible((visible) => !visible)}
+                >
+                  {noteVisible ? "Hide note" : "Show note"}
+                </Button>
+                {noteVisible ? (
+                  <Box
+                    id="question-note"
+                    role="region"
+                    aria-label="Note"
+                    sx={{ mt: 1 }}
+                  >
+                    <QuestionValue value={question.note} />
+                  </Box>
+                ) : null}
+              </Box>
+            ) : null}
 
             {submitted ? (
               <Alert

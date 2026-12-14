@@ -35,6 +35,7 @@ export async function PUT(request: Request, context: RouteContext): Promise<Resp
       parsed.data.answerB,
       parsed.data.answerC,
       parsed.data.answerD,
+      parsed.data.note,
     ]);
     const question = await getQuestionRepository().update(id, parsed.data);
     if (!question) throw new AppError(404, "NOT_FOUND", "Question not found.");
