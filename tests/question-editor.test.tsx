@@ -64,6 +64,13 @@ describe("QuestionEditor", () => {
         screen.getByRole("textbox", { name: /Question content/ }),
       ).toHaveValue(sourceQuestion.content);
     });
+    const correctAnswerCheckbox = screen.getByRole("checkbox", {
+      name: "Correct answer A",
+    });
+    expect(correctAnswerCheckbox).toBeChecked();
+    expect(correctAnswerCheckbox.closest(".answer-option")).toHaveClass(
+      "answer-option--correct",
+    );
     expect(api.getQuestion).toHaveBeenCalledWith(sourceQuestion.id);
     fireEvent.click(screen.getByRole("button", { name: "Create Question" }));
 
@@ -86,7 +93,7 @@ describe("QuestionEditor", () => {
   it("refreshes the question list after creating a question", async () => {
     const savedQuestion: Question = {
       id: 1042,
-      subject: "TS",
+      subject: "Math",
       content: "What is 2 + 2?",
       answerA: "4",
       answerB: "",
@@ -116,12 +123,6 @@ describe("QuestionEditor", () => {
         .closest(".editor-actions"),
     ).not.toBeNull();
 
-    fireEvent.mouseDown(screen.getByRole("combobox", { name: /Subject/ }));
-    fireEvent.click(await screen.findByRole("option", { name: "TS" }));
-    expect(screen.getByRole("combobox", { name: /Subject/ })).toHaveTextContent(
-      "TS",
-    );
-
     fireEvent.change(screen.getByRole("textbox", { name: /Question content/ }), {
       target: { value: savedQuestion.content },
     });
@@ -131,17 +132,23 @@ describe("QuestionEditor", () => {
     fireEvent.change(screen.getByRole("textbox", { name: /Answer E/ }), {
       target: { value: savedQuestion.answerE },
     });
-    fireEvent.mouseDown(
-      screen.getByRole("combobox", { name: /Correct answer/ }),
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Correct answer E" }),
     );
-    fireEvent.click(await screen.findByRole("option", { name: "Answer E" }));
+    const correctAnswerCheckbox = screen.getByRole("checkbox", {
+      name: "Correct answer E",
+    });
+    expect(correctAnswerCheckbox).toBeChecked();
+    expect(correctAnswerCheckbox.closest(".answer-option")).toHaveClass(
+      "answer-option--correct",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Create Question" }));
 
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith("/");
     });
     expect(api.createQuestion).toHaveBeenCalledWith(
-      expect.objectContaining({ subject: "TS" }),
+      expect.objectContaining({ subject: "Math" }),
     );
     expect(api.listQuestions).toHaveBeenCalledTimes(1);
     expect(store.getState().questions.items).toEqual([savedQuestion]);

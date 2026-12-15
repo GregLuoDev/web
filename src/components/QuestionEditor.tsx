@@ -7,14 +7,15 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
+  FormControlLabel,
+  FormHelperText,
   Paper,
   Skeleton,
-  TextField,
   Typography,
 } from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
@@ -252,8 +253,51 @@ export function QuestionEditor({
                 | "answerC"
                 | "answerD"
                 | "answerE";
+              const isCorrectAnswer = input.correctAnswer === answer;
               return (
-                <Box className="editor-field" key={answer}>
+                <Box
+                  className={`editor-field answer-option${isCorrectAnswer ? " answer-option--correct" : ""}`}
+                  key={answer}
+                  sx={{
+                    border: isCorrectAnswer
+                      ? "2px solid"
+                      : "1px solid transparent",
+                    borderColor: isCorrectAnswer
+                      ? "success.dark"
+                      : "transparent",
+                    backgroundColor: isCorrectAnswer
+                      ? "rgba(46, 125, 50, 0.1)"
+                      : "transparent",
+                    boxShadow: isCorrectAnswer
+                      ? "0 0 0 3px rgba(46, 125, 50, 0.1)"
+                      : "none",
+                  }}
+                >
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        color={isCorrectAnswer ? "success" : "primary"}
+                        checked={input.correctAnswer === answer}
+                        onChange={(event) =>
+                          update(
+                            "correctAnswer",
+                            event.target.checked ? answer : "",
+                          )
+                        }
+                      />
+                    }
+                    label={`Correct answer ${answer}`}
+                    sx={
+                      isCorrectAnswer
+                        ? {
+                            color: "success.dark",
+                            "& .MuiFormControlLabel-label": {
+                              fontWeight: 700,
+                            },
+                          }
+                        : undefined
+                    }
+                  />
                   <ClipboardField
                     label={`Answer ${answer}`}
                     value={input[field]}
@@ -267,40 +311,12 @@ export function QuestionEditor({
                 </Box>
               );
             })}
-            <TextField
-              select
-              required
-              label="Correct answer"
-              value={input.correctAnswer}
-              onChange={(event) => update("correctAnswer", event.target.value)}
-              error={Boolean(fieldErrors.correctAnswer)}
-              helperText={
-                fieldErrors.correctAnswer || "Select A, B, C, D, or E."
-              }
-              className="editor-field"
-            >
-              {(["A", "B", "C", "D", "E"] as const).map((answer) => (
-                <MenuItem key={answer} value={answer}>
-                  Answer {answer}
-                </MenuItem>
-              ))}
-            </TextField>
-            {/* <TextField
-              select
-              required
-              label="Subject"
-              value={input.subject}
-              onChange={(event) => update("subject", event.target.value)}
-              error={Boolean(fieldErrors.subject)}
-              helperText={fieldErrors.subject}
-              className="editor-field"
-            >
-              {["Math", "TS", "English"].map((subject) => (
-                <MenuItem key={subject} value={subject}>
-                  {subject}
-                </MenuItem>
-              ))}
-            </TextField> */}
+            {fieldErrors.correctAnswer ? (
+              <FormHelperText error className="editor-field--full">
+                {fieldErrors.correctAnswer}
+              </FormHelperText>
+            ) : null}
+
             <Box className="editor-field editor-field--full">
               <ClipboardField
                 label="Note"
