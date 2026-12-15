@@ -285,7 +285,7 @@ export function QuestionEditor({
                 </MenuItem>
               ))}
             </TextField>
-            <TextField
+            {/* <TextField
               select
               required
               label="Subject"
@@ -300,7 +300,7 @@ export function QuestionEditor({
                   {subject}
                 </MenuItem>
               ))}
-            </TextField>
+            </TextField> */}
             <Box className="editor-field editor-field--full">
               <ClipboardField
                 label="Note"

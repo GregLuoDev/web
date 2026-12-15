@@ -138,7 +138,7 @@ function QuizSession({ items }: { items: Question[] }) {
         <Box>
           <Typography component="h1">Test</Typography>
         </Box>
-        <Typography className="subject-chip">{question.subject}</Typography>
+        {/* <Typography className="subject-chip">{question.subject}</Typography> */}
         {question ? (
           <Typography color="text.secondary">
             Question {questionIndex + 1} of {questions.length}
