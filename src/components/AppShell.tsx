@@ -108,70 +108,72 @@ export function AppShell({ children }: AppShellProps) {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box className="app-shell">
-        <AppBar
-          position="sticky"
-          elevation={0}
-          color="inherit"
-          className="app-header"
-        >
-          <Toolbar className="app-header__toolbar">
-            <Box className="app-brand">
-              <Box className="app-logo" aria-hidden="true">
-                <QuizRoundedIcon fontSize="small" />
+        {pathname !== "/test" ? (
+          <AppBar
+            position="sticky"
+            elevation={0}
+            color="inherit"
+            className="app-header"
+          >
+            <Toolbar className="app-header__toolbar">
+              <Box className="app-brand">
+                <Box className="app-logo" aria-hidden="true">
+                  <QuizRoundedIcon fontSize="small" />
+                </Box>
+                <Typography>Exam Question Bank</Typography>
               </Box>
-              <Typography>Exam Question Bank</Typography>
-            </Box>
 
-            <nav className="app-nav" aria-label="Primary navigation">
-              <Link
-                href="/"
-                className={`app-nav__link ${pathname === "/" ? "app-nav__link--active" : ""}`}
-              >
-                <ListAltRoundedIcon fontSize="small" />
-                Questions
-              </Link>
-              <Link
-                href="/questions/new"
-                className={`app-nav__link ${pathname.startsWith("/questions") ? "app-nav__link--active" : ""}`}
-              >
-                <EditNoteRoundedIcon fontSize="small" />
-                New Question
-              </Link>
-              <Link
-                href="/test"
-                className={`app-nav__link ${pathname === "/test" ? "app-nav__link--active" : ""}`}
-              >
-                <QuizRoundedIcon fontSize="small" />
-                Test
-              </Link>
-            </nav>
-
-            <Box className="app-header-actions">
-              <Box component="span" className="question-count">
-                {questionsStatus === "loading"
-                  ? "Loading questions..."
-                  : questionsStatus === "failed"
-                  ? "MySQL unavailable"
-                  : `${questions.length.toLocaleString()} questions`}
-              </Box>
-              <Tooltip
-                title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}
-              >
-                <IconButton
-                  onClick={toggleTheme}
-                  aria-label="Toggle color theme"
-                  size="small"
+              <nav className="app-nav" aria-label="Primary navigation">
+                <Link
+                  href="/"
+                  className={`app-nav__link ${pathname === "/" ? "app-nav__link--active" : ""}`}
                 >
-                  {mode === "light" ? (
-                    <DarkModeRoundedIcon />
-                  ) : (
-                    <LightModeRoundedIcon />
-                  )}
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Toolbar>
-        </AppBar>
+                  <ListAltRoundedIcon fontSize="small" />
+                  Questions
+                </Link>
+                <Link
+                  href="/questions/new"
+                  className={`app-nav__link ${pathname.startsWith("/questions") ? "app-nav__link--active" : ""}`}
+                >
+                  <EditNoteRoundedIcon fontSize="small" />
+                  New Question
+                </Link>
+                <Link
+                  href="/test"
+                  className={`app-nav__link ${pathname === "/test" ? "app-nav__link--active" : ""}`}
+                >
+                  <QuizRoundedIcon fontSize="small" />
+                  Test
+                </Link>
+              </nav>
+
+              <Box className="app-header-actions">
+                <Box component="span" className="question-count">
+                  {questionsStatus === "loading"
+                    ? "Loading questions..."
+                    : questionsStatus === "failed"
+                      ? "MySQL unavailable"
+                      : `${questions.length.toLocaleString()} questions`}
+                </Box>
+                <Tooltip
+                  title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}
+                >
+                  <IconButton
+                    onClick={toggleTheme}
+                    aria-label="Toggle color theme"
+                    size="small"
+                  >
+                    {mode === "light" ? (
+                      <DarkModeRoundedIcon />
+                    ) : (
+                      <LightModeRoundedIcon />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Toolbar>
+          </AppBar>
+        ) : null}
 
         <main className="app-main">{children}</main>
 

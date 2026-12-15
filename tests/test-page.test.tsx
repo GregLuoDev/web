@@ -132,6 +132,42 @@ describe("TestPage", () => {
     expect(api.deleteQuestion).toHaveBeenCalledWith(question.id);
   });
 
+  it("keeps answers matched to each question after deleting one", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteQuestion).mockResolvedValue({ success: true });
+    const deletedQuestion: Question = {
+      ...nextQuestion,
+      answerA: "Deleted answer A",
+      answerB: "Deleted answer B",
+      answerC: "Deleted answer C",
+      answerD: "Deleted answer D",
+      answerE: "Deleted answer E",
+    };
+    await renderTestPage([question, deletedQuestion]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(await screen.findByRole("heading", { level: 2 })).toHaveTextContent(
+      question.content,
+    );
+    const answerChoices = screen
+      .getAllByRole("button")
+      .filter((button) => button.hasAttribute("aria-pressed"));
+    expect(answerChoices.map((button) => button.textContent)).toEqual(
+      expect.arrayContaining([
+        question.answerA,
+        question.answerB,
+        question.answerC,
+        question.answerD,
+        question.answerE,
+      ]),
+    );
+    expect(answerChoices.map((button) => button.textContent)).not.toContain(
+      deletedQuestion.answerA,
+    );
+  });
+
   it("moves to another question when Next is clicked", async () => {
     await renderTestPage([question, nextQuestion]);
 
@@ -146,6 +182,21 @@ describe("TestPage", () => {
 
     expect(await screen.findByRole("heading", { level: 2 })).not.toHaveTextContent(
       initialContent ?? "",
+    );
+    expect(screen.getByRole("button", { name: "Submit answer" })).toBeDisabled();
+  });
+
+  it("returns to the previous question when Previous is clicked", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    await renderTestPage([question, nextQuestion]);
+
+    expect(await screen.findByRole("heading", { level: 2 })).toHaveTextContent(
+      nextQuestion.content,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+
+    expect(await screen.findByRole("heading", { level: 2 })).toHaveTextContent(
+      question.content,
     );
     expect(screen.getByRole("button", { name: "Submit answer" })).toBeDisabled();
   });
